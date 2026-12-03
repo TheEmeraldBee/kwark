@@ -489,14 +489,14 @@ fn main() -> anyhow::Result<()> {
 
     editor
         .core
-        .pipeline
+        .buffer_pipeline
         .highlighters
         .push(ui::highlighters::TreeSitter)
         .push(ui::highlighters::Cursor);
 
     editor
         .core
-        .pipeline
+        .buffer_pipeline
         .gutters
         .push(ui::gutters::Gap(1))
         .push(ui::gutters::LineNumber {

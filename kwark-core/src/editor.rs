@@ -21,13 +21,14 @@ use crate::{
 
 pub type InputState<S> = kwark_input::InputState<Editor<S>>;
 pub type InputTree<S> = kwark_input::InputTree<Editor<S>>;
-pub type Pipeline<S> = kwark_render::Pipeline<Editor<S>>;
+pub type BufferPipeline<S> = kwark_render::BufferPipeline<Editor<S>>;
 pub type WindowPipeline<S> = kwark_render::WindowPipeline<Editor<S>, WindowCtx>;
 pub type EditorPipeline<S> = kwark_render::EditorPipeline<Editor<S>, ()>;
 pub type Overlays<S> = kwark_render::Overlays<Editor<S>>;
 
 pub type CallbackFn<S> = Box<dyn FnOnce(&mut Editor<S>) -> anyhow::Result<()> + Send + 'static>;
 
+/// A basic Event/Function callback that runs while owning the editor.
 pub enum Callback<S: 'static> {
     Event(TypeId, Box<dyn Any + Send + Sync + 'static>),
     Func(CallbackFn<S>),
@@ -41,8 +42,11 @@ pub enum Incoming<S: 'static> {
 
 /// The editor, with its built-in state and the state of its plugins
 pub struct Editor<S: 'static> {
+    /// The core states in an editor
     pub core: Core<S>,
+    /// The user/plugin installed state
     pub state: S,
+    /// A set of handlers and subscribers to events
     pub events: EventStorage<S>,
 
     io: Io<S>,
@@ -50,27 +54,47 @@ pub struct Editor<S: 'static> {
 
 /// The state that every editor has
 pub struct Core<S: 'static> {
+    /// The globally stored Buffers
     pub buffers: kwark_buffer::Storage,
+    /// The layout of the drawn window
     pub windows: WindowLayout,
+    /// The user input state
     pub input: InputState<S>,
+    /// The registry of runnable commands for the state
     pub commands: CommandRegistry<Editor<S>>,
+    /// The options for the cursor to use as defaults
     pub cursor: CursorOptions,
+    /// The tree-sitter language store
     pub languages: LanguageStore,
+    /// Stored styles for the theme
     pub theme: Theme,
+    /// A set of boolean flags for plugins and the editor to use
     pub flags: Flags,
+    /// The state of the log to show in the statusline
     pub log: LogState,
+    /// Where the mouse is
     pub mouse: MousePosition,
+    /// Whether the editor is running or not
     pub running: Running,
 
-    pub pipeline: Pipeline<S>,
+    /// The render-pipeline for text-buffers
+    pub buffer_pipeline: BufferPipeline<S>,
+    /// The render pipeline for individual windows (panes) of the editor
     pub window_pipeline: WindowPipeline<S>,
+    /// The render pipeline that wraps all windows (the whole editor)
     pub editor_pipeline: EditorPipeline<S>,
+    /// A set of overlays that are drawn on top of the editor
     pub overlays: Overlays<S>,
 
+    /// Timers that can be used to execute code in an interval, or once in every time-interval.
     pub timers: Timers<Editor<S>>,
+    /// Async (background) tasks running on the editor
     pub tasks: Tasks,
+    /// Tasks that will own the terminal when run (like file pickers)
     pub suspend: SuspendQueue<Editor<S>>,
+    /// The redraw state of the editor, can be forced or scheduled
     pub redraw: Redraw,
+    /// The information about any given frame
     pub frame: FrameInfo,
 }
 
@@ -89,7 +113,7 @@ impl<S: 'static> Core<S> {
             mouse: MousePosition::default(),
             running: Running(true),
 
-            pipeline: Pipeline::default(),
+            buffer_pipeline: BufferPipeline::default(),
             window_pipeline: WindowPipeline::default(),
             editor_pipeline: EditorPipeline::default(),
             overlays: Overlays::default(),
@@ -102,6 +126,7 @@ impl<S: 'static> Core<S> {
         }
     }
 
+    /// Returns the currently active buffer of the current window, or none if there isn't an active buffer
     pub fn active_buffer(&mut self) -> Option<&mut kwark_buffer::Buffer> {
         let id = self.windows.active().selected()?;
         self.buffers.get_mut(&id)
@@ -251,7 +276,7 @@ impl<S: 'static> Editor<S> {
                 kwark_buffer::Storage::new(detached.clone()),
             ),
             windows: std::mem::replace(&mut self.core.windows, WindowLayout::new(detached)),
-            pipeline: std::mem::take(&mut self.core.pipeline),
+            pipeline: std::mem::take(&mut self.core.buffer_pipeline),
             window_pipeline: std::mem::take(&mut self.core.window_pipeline),
             editor_pipeline: std::mem::take(&mut self.core.editor_pipeline),
             overlays: std::mem::take(&mut self.core.overlays),
@@ -261,7 +286,7 @@ impl<S: 'static> Editor<S> {
 
         self.core.buffers = view.buffers;
         self.core.windows = view.windows;
-        self.core.pipeline = view.pipeline;
+        self.core.buffer_pipeline = view.pipeline;
         self.core.window_pipeline = view.window_pipeline;
         self.core.editor_pipeline = view.editor_pipeline;
         self.core.overlays = view.overlays;
@@ -287,7 +312,7 @@ impl<S: 'static> Editor<S> {
 pub struct View<S: 'static> {
     pub buffers: kwark_buffer::Storage,
     pub windows: WindowLayout,
-    pub pipeline: Pipeline<S>,
+    pub pipeline: BufferPipeline<S>,
     pub window_pipeline: WindowPipeline<S>,
     pub editor_pipeline: EditorPipeline<S>,
     pub overlays: Overlays<S>,

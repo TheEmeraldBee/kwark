@@ -9,7 +9,7 @@ use ropey::Rope;
 use crate::{Border, ElementGrid, Gutters, Highlight, Highlighters, LineCtx, Renderers, plain_col};
 
 /// The configuration for how to render a buffer to the screen
-pub struct Pipeline<S> {
+pub struct BufferPipeline<S> {
     pub tab: Rc<str>,
 
     pub highlighters: Highlighters<S>,
@@ -17,7 +17,7 @@ pub struct Pipeline<S> {
     pub gutters: Gutters<S>,
 }
 
-impl<S> Default for Pipeline<S> {
+impl<S> Default for BufferPipeline<S> {
     fn default() -> Self {
         Self {
             tab: Rc::from("   "),
@@ -28,7 +28,7 @@ impl<S> Default for Pipeline<S> {
     }
 }
 
-impl<S> Pipeline<S> {
+impl<S> BufferPipeline<S> {
     /// Sets the tab-characters for the renderer
     pub fn set_tab(&mut self, tab: &str) {
         self.tab = Rc::from(tab);
@@ -95,7 +95,7 @@ struct Row<'a> {
     text: Rect,
 }
 
-impl<S> Pipeline<S> {
+impl<S> BufferPipeline<S> {
     /// Renders buffer lines from scroll_top and returns the range of lines on screen
     pub fn render(
         &mut self,
@@ -393,7 +393,7 @@ mod test {
     }
 
     fn cell_of(
-        pipeline: &mut Pipeline<()>,
+        pipeline: &mut BufferPipeline<()>,
         rope: &Rope,
         scroll_top: usize,
         line: usize,
@@ -413,7 +413,7 @@ mod test {
     }
 
     fn hit_test(
-        pipeline: &mut Pipeline<()>,
+        pipeline: &mut BufferPipeline<()>,
         rope: &Rope,
         point: Position,
     ) -> Option<(usize, usize)> {
@@ -432,7 +432,7 @@ mod test {
     #[test]
     fn lines_off_screen_have_no_cell() {
         let rope = Rope::from_str("a\nb\nc\nd\ne\nf");
-        let mut pipeline = Pipeline::default();
+        let mut pipeline = BufferPipeline::default();
 
         assert_eq!(cell_of(&mut pipeline, &rope, 1, 0, 0), None);
         assert_eq!(cell_of(&mut pipeline, &rope, 1, 5, 0), None);
@@ -445,7 +445,7 @@ mod test {
     #[test]
     fn tall_rows_and_gutters_shift_cells() {
         let rope = Rope::from_str("a\nb\nc");
-        let mut pipeline = Pipeline::default();
+        let mut pipeline = BufferPipeline::default();
 
         pipeline.renderers.push(Tall);
         pipeline.gutters.push(Blank(2));
@@ -460,7 +460,7 @@ mod test {
     #[test]
     fn hit_test_inverts_cell_of() {
         let rope = Rope::from_str("名x\nab");
-        let mut pipeline = Pipeline::default();
+        let mut pipeline = BufferPipeline::default();
 
         pipeline.gutters.push(Blank(1));
 

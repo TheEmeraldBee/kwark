@@ -6,7 +6,7 @@ use std::{
 };
 
 use kwark_bus::EventSender;
-use kwark_render::{CellArgs, HitArgs, Pipeline, RenderArgs, Viewport};
+use kwark_render::{BufferPipeline, CellArgs, HitArgs, RenderArgs, Viewport};
 use kwark_text::{self as text, BoundCursorSet, BufferKind};
 use kwark_tree_sitter::prelude::*;
 
@@ -230,7 +230,7 @@ impl Buffer {
     /// Returns the range of lines that were rendered
     pub fn render<S>(
         &self,
-        pipeline: &mut Pipeline<S>,
+        pipeline: &mut BufferPipeline<S>,
         state: &mut S,
         frame: &mut ratatui::Frame<'_>,
         rect: ratatui::layout::Rect,
@@ -261,7 +261,7 @@ impl Buffer {
     /// Finds the line, column, and character offset under a screen position
     pub fn hit_test<S>(
         &self,
-        pipeline: &mut Pipeline<S>,
+        pipeline: &mut BufferPipeline<S>,
         state: &mut S,
         rect: ratatui::layout::Rect,
         scroll_top: usize,
@@ -298,7 +298,7 @@ impl Buffer {
     /// Screen cell for a line and column, None when it is off screen
     pub fn cell_of<S>(
         &self,
-        pipeline: &mut Pipeline<S>,
+        pipeline: &mut BufferPipeline<S>,
         state: &mut S,
         rect: ratatui::layout::Rect,
         scroll_top: usize,

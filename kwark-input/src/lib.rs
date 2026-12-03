@@ -205,6 +205,7 @@ pub enum Step<S: 'static> {
     Backup(EventBackup<S>, Chord),
 }
 
+/// A tree input handler for easily handling events and running events when the editor finishes
 pub struct InputTree<S: 'static> {
     root: Vec<InputNode<S>>,
     current: Vec<Chord>,

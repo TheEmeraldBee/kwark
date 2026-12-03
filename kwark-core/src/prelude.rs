@@ -16,9 +16,9 @@ pub use crate::timers::Timers;
 
 pub use crate::commands::{ArgValue, Args, CommandRegistry, Group, InputTreeExt};
 
+pub use crate::BufferPipeline;
 pub use crate::EditorPipeline;
 pub use crate::Overlays;
-pub use crate::Pipeline;
 pub use crate::WindowPipeline;
 
 pub use crossterm::event::{KeyCode, KeyModifiers};

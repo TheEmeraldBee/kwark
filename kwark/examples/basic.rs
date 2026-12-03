@@ -127,7 +127,7 @@ fn main() -> anyhow::Result<()> {
     // You'll also see that we can chain methods that push to the gutters :)
     editor
         .core
-        .pipeline
+        .buffer_pipeline
         .gutters
         .push(ui::gutters::LineNumber::default()) // We can configure the LineNumber widget to change some stuff about it, mess around!
         .push(ui::gutters::Gap(1)); // Gap exists in most parts of the pipeline, this one just renders empty space in the gutters!
@@ -159,7 +159,7 @@ fn main() -> anyhow::Result<()> {
     // This just registers a Highlighter, which can change the color of text on the screen!
     editor
         .core
-        .pipeline
+        .buffer_pipeline
         .highlighters
         .push(ui::highlighters::Cursor);
 

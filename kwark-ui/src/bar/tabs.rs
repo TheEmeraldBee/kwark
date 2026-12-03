@@ -23,10 +23,15 @@ impl<S: 'static> Element<Editor<S>, WindowCtx> for Tabs {
             false => theme.get("bar.window"),
         };
 
-        let primary_tab_style = theme.get("bar.tab.primary");
-        let tab_style = theme.get("bar.tab");
+        let mut primary_tab_style = theme.get("bar.tab.primary");
+        let mut tab_style = theme.get("bar.tab");
 
-        let edge_span = Span::styled(" --- ", border_style);
+        if let Some(bg) = border_style.bg {
+            primary_tab_style.bg = Some(bg);
+            tab_style.bg = Some(bg);
+        }
+
+        let edge_span = Span::styled("  ", border_style);
         let mut spans = vec![edge_span.clone()];
 
         for tab in &ctx.tabs {
@@ -43,7 +48,7 @@ impl<S: 'static> Element<Editor<S>, WindowCtx> for Tabs {
             spans.pop();
         }
 
-        spans.push(edge_span);
+        spans.push(Span::styled("  ", border_style));
 
         Paragraph::new(Line::from_iter(spans))
             .centered()

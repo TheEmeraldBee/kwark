@@ -4,7 +4,7 @@ pub use layout::*;
 use std::ops::{Deref, DerefMut};
 
 use kwark_buffer as buffer;
-use kwark_render::{Boundaries, Pipeline, Viewport, split_vertically};
+use kwark_render::{Boundaries, BufferPipeline, Viewport, split_vertically};
 
 use ratatui::layout::Rect;
 use ratatui::prelude::*;
@@ -132,7 +132,7 @@ impl Window {
     pub fn cell_of<S>(
         &self,
         storage: &buffer::Storage,
-        pipeline: &mut Pipeline<S>,
+        pipeline: &mut BufferPipeline<S>,
         state: &mut S,
         pos: (usize, usize),
     ) -> Option<Position> {
@@ -150,7 +150,7 @@ impl Window {
         frame: &mut Frame<'_>,
         rect: Rect,
 
-        pipeline: &mut Pipeline<S>,
+        pipeline: &mut BufferPipeline<S>,
         window_pipeline: &mut WindowPipeline<S>,
         state: &mut S,
 

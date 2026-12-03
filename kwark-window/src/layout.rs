@@ -2,7 +2,7 @@ use std::collections::HashMap;
 
 use kwark_buffer as buffer;
 use kwark_bus::EventSender;
-use kwark_render::{Boundaries, Pipeline};
+use kwark_render::{Boundaries, BufferPipeline};
 
 use ratatui::layout::{self, Position, Rect};
 use ratatui::prelude::*;
@@ -298,7 +298,7 @@ impl WindowLayout {
         frame: &mut Frame<'_>,
         rect: Rect,
 
-        pipeline: &mut Pipeline<S>,
+        pipeline: &mut BufferPipeline<S>,
         window_pipeline: &mut WindowPipeline<S>,
         state: &mut S,
     ) {
@@ -322,7 +322,7 @@ impl WindowLayout {
         frame: &mut Frame<'_>,
         rect: Rect,
 
-        pipeline: &mut Pipeline<S>,
+        pipeline: &mut BufferPipeline<S>,
         window_pipeline: &mut WindowPipeline<S>,
         state: &mut S,
 
@@ -407,7 +407,7 @@ impl WindowLayout {
     pub fn hit_test<S>(
         &self,
         storage: &buffer::Storage,
-        pipeline: &mut Pipeline<S>,
+        pipeline: &mut BufferPipeline<S>,
         state: &mut S,
         point: Position,
     ) -> Option<(LeafId, buffer::ID, buffer::HitPosition)> {
@@ -428,7 +428,7 @@ impl WindowLayout {
         &self,
         leaf: LeafId,
         storage: &buffer::Storage,
-        pipeline: &mut Pipeline<S>,
+        pipeline: &mut BufferPipeline<S>,
         state: &mut S,
         pos: (usize, usize),
     ) -> Option<Position> {
@@ -499,7 +499,7 @@ mod test {
         let cell = layout.cell_of(
             leaf,
             &storage,
-            &mut Pipeline::<()>::default(),
+            &mut BufferPipeline::<()>::default(),
             &mut (),
             (0, 0),
         );

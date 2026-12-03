@@ -69,7 +69,8 @@ pub fn init_theme(theme: &mut Theme) {
 
     theme.set_all([
         ("gutter", f(OVERLAY2)),
-        ("bar.window.selected", f(GREEN)),
+        ("bar.window", f(OVERLAY2).bg(OVERLAY2)),
+        ("bar.window.selected", f(GREEN).bg(GREEN)),
         ("bar.tab", f(TEXT)),
         ("bar.tab.primary", f(MAUVE)),
         ("bar.clock", f(PINK)),
